@@ -105,11 +105,15 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .main{padding:22px 26px 90px;max-width:1280px;width:100%;min-width:0;margin:0 auto;outline:none}
 
 /* tabbar mobile */
-.tabbar{display:none;position:fixed;inset-inline:0;bottom:0;z-index:70;background:var(--card);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
-.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 2px;color:var(--muted);text-decoration:none;font-size:10.5px;font-weight:700;min-height:var(--tab-h)}
+.tabbar{display:none;position:fixed;inset-inline:0;bottom:0;z-index:70;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -8px 26px rgba(15,61,46,.08)}
+.tabbar a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:10px 2px 8px;color:var(--muted);text-decoration:none;font-size:10px;font-weight:700;letter-spacing:0;min-height:var(--tab-h)}
+.tabbar a .ic{width:22px;height:22px;transition:transform .16s ease,color .16s ease}
 .tabbar a.active{color:var(--green)}
-html[dir="rtl"] .tabbar a.active{color:var(--green-3)}
-.tabbar a .ic{width:21px;height:21px}
+html[dir="rtl"] .tabbar a.active{color:var(--green)}
+.tabbar a.active .ic{transform:translateY(-1px) scale(1.06)}
+.tabbar a.active:before{content:"";position:absolute;top:5px;width:46px;height:30px;border-radius:11px;background:color-mix(in srgb,var(--green) 9%,transparent)}
+.tabbar a.active:after{content:"";position:absolute;top:0;width:24px;height:3px;border-radius:0 0 4px 4px;background:var(--green)}
+[data-theme="dark"] .tabbar a.active:before{background:rgba(255,255,255,.09)}
 .fab-chat{position:absolute;inset-inline-end:20px;bottom:calc(var(--tab-h) + 14px);z-index:75;width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(140deg,var(--green-3),var(--green));color:#fff;box-shadow:0 10px 24px rgba(15,61,46,.35);display:grid;place-items:center}
 .fab-chat .ic{width:25px;height:25px;stroke:var(--gold-2)}
 
@@ -357,7 +361,8 @@ html[dir="rtl"] .toasts{transform:translateX(50%)}
   .fab-chat{inset-inline-end:14px}
 }
 @media(max-width:560px){
-  .g2,.g3,.g4{grid-template-columns:1fr}
+  .g2,.g3{grid-template-columns:1fr}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .podium{grid-template-columns:1fr;gap:8px}
   .pod.first{transform:none}
   .page-title{font-size:20px}
@@ -484,8 +489,8 @@ body[data-route="chat"] .chat-shell{flex:1;min-height:0;height:auto;border-radiu
 @media(max-width:760px){.mem-list{grid-template-columns:1fr}}
 
 /* ===== monthly table: fit a phone screen, day column pinned ===== */
-.mtable-wrap{overflow-x:auto;overflow-y:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch;box-shadow:inset 14px 0 14px -14px rgba(9,26,20,.28),inset -14px 0 14px -14px rgba(9,26,20,.28);scroll-padding-top:64px;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 10px);mask-image:linear-gradient(to right,transparent 0,#000 10px)}
+.mtable-wrap{overflow-x:auto;overflow-y:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch;box-shadow:inset 14px 0 14px -14px rgba(9,26,20,.28),inset -14px 0 14px -14px rgba(9,26,20,.28);scroll-padding-top:64px;scroll-snap-type:x proximity}
+.mtable th,.mtable td{scroll-snap-align:end}
 .mtable-wrap::-webkit-scrollbar{height:6px}
 .mtable-wrap::-webkit-scrollbar-thumb{background:rgba(15,61,46,.25);border-radius:6px}
 @media(max-width:560px){
@@ -499,6 +504,17 @@ body[data-route="chat"] .chat-shell{flex:1;min-height:0;height:auto;border-radiu
   .mtable td.cell{min-width:0;font-size:10px}
   .mtable tfoot td,.mtable tfoot th{font-size:9px;padding:4px 2px}
 }
+
+/* ===== dividers & section heads ===== */
+.divider{height:1px;background:linear-gradient(to left,transparent,var(--border) 12%,var(--border) 88%,transparent);margin:18px 2px}
+.sec-head{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-size:16px;font-weight:800;color:var(--text)}
+.sec-head span{white-space:nowrap}
+.sec-head:after{content:"";flex:1;height:1px;background:var(--border);border-radius:1px}
+.hero-sync{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:11.5px;font-weight:700;color:#EAF6F0}
+.hero-sync i{width:8px;height:8px;border-radius:50%;background:#4ADE9B;box-shadow:0 0 0 3px rgba(74,222,155,.22);animation:syncPulse 2.4s infinite}
+.hero-sync.off{color:#FFE3B4;border-color:rgba(230,180,90,.55)}
+.hero-sync.off i{background:var(--warn);box-shadow:0 0 0 3px rgba(185,131,20,.25);animation:none}
+@keyframes syncPulse{0%,100%{opacity:1}50%{opacity:.45}}
 
 /* ===== header: notifications bell + sync dot ===== */
 .hdr-bell{display:grid;flex:none}
@@ -887,7 +903,7 @@ window.SEED = (function () {
 window.DB = (function () {
   const KEY = 'mutarabbi.state.v1';
   const SESSION = 'mutarabbi.session';
-  const APP_VERSION = '2.0.2';
+  const APP_VERSION = '2.0.3';
   let state = null;
 
   /* ---------- helpers ---------- */
@@ -1759,6 +1775,7 @@ window.Screens = (function () {
       '<div class="hero-greet">' + esc(t('greeting')) + '</div>' +
       '<div class="hero-name">' + esc((APP.lang === 'ar' ? 'أهلًا ' : 'Welcome, ') + nm(u)) + '</div>' +
       '<div class="hero-dates">' + esc(UI.fmtDate(now)) + ' — ' + esc(UI.hijriStr(now)) + '</div>' +
+      '<div class="hero-sync" id="heroSync"><i></i>' + esc(t('sync_on')) + '</div>' +
       '<div class="hero-badges">' +
       (u.levelId ? '<span class="hero-badge">' + esc(t('level')) + ': ' + esc(lvl(DB.levelById(u.levelId))) + '</span>' : '') +
       (u.groupId ? '<span class="hero-badge">' + esc(t('group')) + ': ' + esc(grp(DB.groupById(u.groupId))) + '</span>' : '') +
@@ -1770,12 +1787,12 @@ window.Screens = (function () {
         '<div class="ring">' + UI.ringSVG(s.pct) + '<div class="ring-label">' + num(s.pct) + '%<small>' + UI.frac(s.done, s.total) + '</small></div></div>') +
       '</div></div>';
 
-    html += '<div class="motiv">' + UI.icon('star', '') +
+    html += '<div class="divider"></div><div class="motiv">' + UI.icon('star', '') +
       '<div><div class="q">' + esc(APP.lang === 'ar' ? motiv.ar : motiv.en) + '</div>' +
       '<div class="s">' + esc(APP.lang === 'ar' ? motiv.src_ar : motiv.src_en) + '</div></div></div>';
 
     if (!DB.isSheikh(u)) {
-      html += '<div class="grid g3" style="margin-top:14px">' +
+      html += '<div class="divider"></div><div class="grid g3" style="margin-top:14px">' +
         stat(UI.frac(s.done, s.total), t('today_progress'), 'accent') +
         stat(num(DB.streak(u)), t('streak_days'), '') +
         stat(num(DB.completionIn(u, DB.addDays(new Date(), -6), new Date()).pct) + '%', t('week_summary'), 'gold') +
@@ -1790,7 +1807,8 @@ window.Screens = (function () {
       const avg = all.length ? Math.round(all.reduce(function (a, m) { return a + DB.completionIn(m, DB.addDays(new Date(), -6), new Date()).pct; }, 0) / all.length) : 0;
       const top = all.map(function (m) { return { m: m, p: DB.pointsIn(m, DB.addDays(new Date(), -6), new Date()) }; })
         .sort(function (a, b) { return b.p - a.p; }).slice(0, 3);
-      html += '<h2 class="page-title" style="margin:26px 0 10px;font-size:18px">' + esc(t('quick_stats')) + '</h2>' +
+      html += '<div class="divider" style="margin-top:22px"></div>' +
+        '<h2 class="sec-head"><span>' + esc(t('quick_stats')) + '</span></h2>' +
         '<div class="grid g4">' +
         stat(num(all.length), t('members_total'), '') +
         stat(UI.frac(logged, all.length), t('logged_today'), 'accent') +
@@ -2087,7 +2105,8 @@ window.Screens = (function () {
       '</div>';
 
     const wTasks = DB.activeTasks().filter(function (t2) { return !t2.levels || (member.levelId && t2.levels.indexOf(member.levelId) >= 0); });
-    html += '<div class="sec-title">' + esc(APP.lang === 'ar' ? 'العبادات' : 'Worship') + '</div><div class="w-grid">' +
+    html += '<div class="divider"></div>' +
+      '<h2 class="sec-head"><span>' + esc(APP.lang === 'ar' ? 'العبادات' : 'Worship') + '</span></h2><div class="w-grid">' +
       wTasks.map(function (tk) {
         let ok = 0;
         for (let i = 1; i <= elapsed; i++) {
@@ -3517,11 +3536,16 @@ window.APP = (function () {
     if (cb) { cb.hidden = c === 0; cb.textContent = UI.num(c); }
     const hb = document.getElementById('hdrBellBadge');
     if (hb) { hb.hidden = n === 0; hb.textContent = UI.num(n); }
+    const off = (typeof navigator !== 'undefined' && navigator.onLine === false);
     const dot = document.getElementById('syncDot');
     if (dot) {
-      const off = (typeof navigator !== 'undefined' && navigator.onLine === false);
       dot.classList.toggle('off', off);
       dot.title = off ? UI.t('sync_off') : UI.t('sync_on');
+    }
+    const hsync = document.getElementById('heroSync');
+    if (hsync) {
+      hsync.classList.toggle('off', off);
+      hsync.innerHTML = '<i></i>' + UI.esc(off ? UI.t('sync_off') : UI.t('sync_on'));
     }
   };
 
