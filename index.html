@@ -168,7 +168,7 @@ tbody tr:hover{background:rgba(15,61,46,.03)}
 @keyframes sk{to{background-position:-200% 0}}
 
 /* ===== dashboard ===== */
-.hero{position:relative;overflow:hidden;border-radius:22px;padding:22px;background:linear-gradient(135deg,var(--green),var(--green-3) 85%);color:#fff;box-shadow:0 14px 34px rgba(15,61,46,.22)}
+.hero{position:relative;overflow:hidden;border-radius:var(--r);padding:22px;background:linear-gradient(135deg,var(--green),var(--green-3) 85%);color:#fff;box-shadow:var(--shadow-sm);border:1px solid var(--border)}
 .hero:after{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,75,.28),transparent 65%)}
 .hero-grid{display:flex;align-items:center;gap:20px;flex-wrap:wrap;position:relative;z-index:1}
 .hero-name{font-size:23px;font-weight:700}
@@ -610,6 +610,27 @@ html[dir="rtl"] .w-val{direction:rtl}
 .pl-num{font-weight:800;color:var(--text)}
 .pl-none{font-size:11.5px;font-weight:700;color:color-mix(in srgb,var(--text) 62%,var(--card))}
 
+/* donut: completion by act */
+.donut-wrap{display:flex;align-items:center;gap:16px;margin-top:14px;flex-wrap:wrap}
+.donut{position:relative;width:132px;height:132px;flex:none}
+.donut svg{width:100%;height:100%}
+.donut .dval{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:800;font-size:21px;color:var(--green);line-height:1.1}
+.donut .dval small{display:block;font-size:9.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.dlegend{flex:1;min-width:150px;display:grid;gap:7px}
+.dleg{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text);min-width:0}
+.dleg i{width:10px;height:10px;border-radius:3px;flex:none}
+.dleg .sp{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dleg b{color:var(--green);font-size:12.5px;flex:none}
+/* hero fills its width on phones: text + ring side by side */
+@media(max-width:560px){
+  .hero{padding:18px}
+  .hero-grid{flex-wrap:nowrap;gap:12px}
+  .hero-grid>div:first-child{flex:1 1 auto;min-width:0}
+  .hero-name{font-size:19px}
+  .ring{width:88px;height:88px}
+  .ring-label{font-size:18px}
+}
+
 </style>
 </head>
 <body>
@@ -934,7 +955,7 @@ window.SEED = (function () {
 window.DB = (function () {
   const KEY = 'mutarabbi.state.v1';
   const SESSION = 'mutarabbi.session';
-  const APP_VERSION = '2.1.2';
+  const APP_VERSION = '2.2.0';
   let state = null;
 
   /* ---------- helpers ---------- */
@@ -1865,6 +1886,54 @@ window.Screens = (function () {
             '<div class="bd">' + esc(nm2) + '</div></div>';
         }).join('') + '</div>' +
         '<div class="wkavg">' + esc(APP.lang === 'ar' ? 'متوسط الأسبوع' : 'Week average') + ' <b>' + num(wkAvg) + '٪</b></div></div>';
+      const AGRP = [
+        { k: 'prayers', ar: 'الصلوات', en: 'Prayers', ids: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] },
+        { k: 'nawafil', ar: 'النوافل', en: 'Nawafil', ids: ['rawatib', 'duha', 'qiyam', 'bayn'] },
+        { k: 'quran', ar: 'القرآن', en: 'Quran', ids: ['quran', 'tilawa'] },
+        { k: 'adhkar', ar: 'الأذكار', en: 'Adhkar', ids: ['adhkar_am', 'adhkar_pm', 'adhkar_count'] },
+        { k: 'fasting', ar: 'الصيام', en: 'Fasting', ids: ['fasting'] },
+        { k: 'sadaqa', ar: 'الصدقة', en: 'Charity', ids: ['sadaqa'] },
+        { k: 'family', ar: 'الصلة', en: 'Ties', ids: ['birr', 'sila'] }
+      ];
+      const acts = AGRP.map(function (g) { return { k: g.k, name: APP.lang === 'ar' ? g.ar : g.en, done: 0, total: 0 }; });
+      DB.activeTasks().forEach(function (t) {
+        if (t.cat === 'sleep') return;
+        let gi = AGRP.findIndex(function (g) { return g.ids.indexOf(t.id) >= 0; });
+        if (gi < 0) gi = AGRP.findIndex(function (g) { return g.k === t.cat; });
+        if (gi < 0) gi = AGRP.length - 1;
+        all.forEach(function (m) {
+          if (DB.tasksFor(m).indexOf(t) < 0) return;
+          wkDays.forEach(function (x) {
+            acts[gi].total++;
+            if (DB.taskState(t, DB.getRow(m.id, DB.iso(x.d))[t.id], m) === 'ok') acts[gi].done++;
+          });
+        });
+      });
+      const actSlices = acts.filter(function (a) { return a.total > 0 && a.done > 0; });
+      const donutTotal = actSlices.reduce(function (a, x) { return a + x.done; }, 0);
+      const allDone = acts.reduce(function (a, x) { return a + x.done; }, 0);
+      const allTotal = acts.reduce(function (a, x) { return a + x.total; }, 0);
+      const donutPct = allTotal ? Math.round(allDone / allTotal * 100) : 0;
+      const PAL = ['#0F3D2E', '#17553F', '#1E6B54', '#2C8368', '#3F9B7C', '#62B295', '#8FC9B0'];
+      const RC = 2 * Math.PI * 54;
+      let dOff = 0;
+      const arcs = actSlices.map(function (x, i) {
+        const len = donutTotal ? (x.done / donutTotal) * RC : 0;
+        const dash = Math.max(0, len - (actSlices.length > 1 ? 3 : 0));
+        const el = '<circle cx="66" cy="66" r="54" fill="none" stroke="' + PAL[i % PAL.length] + '" stroke-width="16" stroke-dasharray="' + dash.toFixed(2) + ' ' + (RC - dash).toFixed(2) + '" stroke-dashoffset="' + (-dOff).toFixed(2) + '"/>';
+        dOff += len;
+        return el;
+      }).join('');
+      html += '<div class="card card-pad" style="margin-top:14px">' +
+        '<h3 style="font-size:15px">' + esc(APP.lang === 'ar' ? 'الإنجاز بالأعمال' : 'Completion by act') + '</h3>' +
+        '<div class="donut-wrap">' +
+        '<div class="donut"><svg viewBox="0 0 132 132" style="transform:rotate(-90deg)">' +
+        '<circle cx="66" cy="66" r="54" fill="none" stroke="color-mix(in srgb,var(--muted) 18%,var(--card))" stroke-width="16"/>' + arcs + '</svg>' +
+        '<div class="dval">' + num(donutPct) + '٪<small>' + esc(APP.lang === 'ar' ? 'الإنجاز الكلي' : 'overall') + '</small></div></div>' +
+        '<div class="dlegend">' + (actSlices.length ? actSlices.map(function (x, i) {
+          return '<div class="dleg"><i style="background:' + PAL[i % PAL.length] + '"></i><span class="sp">' + esc(x.name) + '</span><b>' + num(Math.round(x.done / x.total * 100)) + '٪</b></div>';
+        }).join('') : '<div class="dleg"><span class="sp">' + esc(APP.lang === 'ar' ? 'لا يوجد تسجيل بعد' : 'No logs yet') + '</span></div>') +
+        '</div></div></div>';
       html += '<div class="grid g2" style="margin-top:14px">' +
         '<div class="card card-pad"><div class="row"><h3 style="font-size:15px">' + esc(t('top_performers')) + '</h3></div><div style="margin-top:10px">' +
         top.map(function (x, i) { return '<div class="lb-row" style="padding-inline:0"><div class="lb-rank">' + num(i + 1) + '</div><div class="lb-name">' + esc(nm(x.m)) + '</div><div class="lb-pts">' + num(x.p) + '</div></div>'; }).join('') +
