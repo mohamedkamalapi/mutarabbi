@@ -187,7 +187,10 @@ tbody tr:hover{background:rgba(15,61,46,.03)}
 .stat.gold .k{color:#5C4712}
 
 /* ===== daily log ===== */
-.log-list{display:grid;gap:8px}
+.log-list{display:grid;gap:8px;min-width:0}
+.log-list>*{min-width:0}
+.log-item{min-width:0}
+.log-name,.log-meta{overflow-wrap:anywhere}
 .log-item{display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:18px;border:1px solid var(--border);background:var(--card);transition:.18s;box-shadow:0 1px 2px rgba(15,61,46,.04)}
 .log-item.done{border-color:color-mix(in srgb,var(--ok) 28%,var(--border));background:linear-gradient(100deg,var(--ok-bg),var(--card) 75%)}
 .log-item.fail{border-color:color-mix(in srgb,var(--bad) 26%,var(--border));background:linear-gradient(100deg,var(--bad-bg),var(--card) 75%)}
@@ -469,8 +472,12 @@ body[data-route="chat"] .chat-shell{flex:1;min-height:0;height:auto;border-radiu
 .mem-top .chip{flex:none;font-size:11px;padding:3px 8px}
 .mem-meta{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
 .mem-mail{font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:start}
-.mem-actions{display:flex;gap:6px;margin-top:10px}
-.mem-actions .btn{flex:1;justify-content:center;padding:6px 4px}
+.mem-actions{display:flex;gap:6px;margin-top:10px;justify-content:flex-start}
+.mem-act{width:32px;height:32px;flex:none;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--muted);display:grid;place-items:center;transition:.15s}
+.mem-act .ic{width:16px;height:16px}
+.mem-act:hover{border-color:var(--green-3);color:var(--green-3)}
+.mem-act.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 28%,var(--border));background:var(--bad-bg)}
+.mem-act.danger:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
 @media(max-width:760px){.mem-list{grid-template-columns:1fr}}
 
 /* ===== header: notifications bell + sync dot ===== */
@@ -2824,9 +2831,9 @@ window.Settings = (function () {
         '<span class="chip">' + esc(t(m.role)) + '</span></div>' +
         '<div class="mem-meta">' + esc(lvl(DB.levelById(m.levelId)) || '—') + ' · ' + esc(grp(DB.groupById(m.groupId)) || '—') + '</div>' +
         '<div class="mem-mail">' + esc(m.email || '') + '</div>' +
-        '<div class="mem-actions"><button class="btn btn-sm" data-edit="' + m.id + '">' + UI.icon('edit') + '</button>' +
-        '<button class="btn btn-sm" data-reset="' + m.id + '" title="' + esc(t('reset_pass')) + '">' + UI.icon('lock') + '</button>' +
-        '<button class="btn btn-sm btn-danger" data-del="' + m.id + '">' + UI.icon('trash') + '</button></div></div>';
+        '<div class="mem-actions"><button class="mem-act" data-edit="' + m.id + '" aria-label="' + esc(t('edit')) + '">' + UI.icon('edit') + '</button>' +
+        '<button class="mem-act" data-reset="' + m.id + '" aria-label="' + esc(t('reset_pass')) + '" title="' + esc(t('reset_pass')) + '">' + UI.icon('lock') + '</button>' +
+        '<button class="mem-act danger" data-del="' + m.id + '" aria-label="' + esc(t('delete')) + '">' + UI.icon('trash') + '</button></div></div>';
     });
     html += '</div>';
     return html;
