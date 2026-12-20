@@ -444,7 +444,7 @@ body[data-route="chat"] .fab-chat{display:none}
 .mk-none{color:var(--muted)}
 
 /* ===== "المزيد" bottom sheet (iOS-style list) ===== */
-.more-sheet{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.more-sheet{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;overscroll-behavior:contain;touch-action:none}
 .more-sheet .ms-scrim{position:absolute;inset:0;background:rgba(9,26,20,.5);animation:msfade .18s ease}
 .ms-card{position:relative;width:min(520px,100%);background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -16px 48px rgba(9,26,20,.34);padding:0 0 calc(10px + env(safe-area-inset-bottom));animation:msup .24s cubic-bezier(.2,.9,.3,1);max-height:86dvh;display:flex;flex-direction:column;will-change:transform}
 .ms-grip{width:40px;height:5px;border-radius:999px;background:#DADDE0;margin:9px auto 3px;flex:none}
@@ -452,7 +452,7 @@ body[data-route="chat"] .fab-chat{display:none}
 .ms-title{font-size:17px;font-weight:800;color:#12261F;flex:1;letter-spacing:-.2px}
 .ms-close{width:30px;height:30px;border-radius:50%;border:0;background:#F1F2F4;color:#6B7F76;display:grid;place-items:center;flex:none}
 .ms-close .ic{width:15px;height:15px;stroke-width:2.6}
-.ms-list{overflow:auto;padding:2px 8px 8px;-webkit-overflow-scrolling:touch}
+.ms-list{overflow:auto;padding:2px 8px 8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .ms-item{display:flex;align-items:center;gap:14px;width:100%;border:0;background:transparent;color:#12261F;padding:15px 10px;font-size:15.5px;font-weight:600;text-align:start;font-family:inherit;border-radius:14px;position:relative}
 .ms-item+.ms-item::before{content:'';position:absolute;inset-inline-start:60px;inset-inline-end:12px;top:0;height:1px;background:#EDEFF1}
 .ms-item:active{background:#F4F6F5}
@@ -958,7 +958,7 @@ window.SEED = (function () {
 window.DB = (function () {
   const KEY = 'mutarabbi.state.v1';
   const SESSION = 'mutarabbi.session';
-  const APP_VERSION = '2.2.1';
+  const APP_VERSION = '2.2.2';
   let state = null;
 
   /* ---------- helpers ---------- */
@@ -3545,8 +3545,34 @@ window.APP = (function () {
     ['settings', 'settings', 'nav_settings']
   ];
 
+  let scrollLockY = 0;
+
+  function lockBody() {
+    scrollLockY = window.scrollY || window.pageYOffset || 0;
+    const b = document.body;
+    b.style.position = 'fixed';
+    b.style.top = (-scrollLockY) + 'px';
+    b.style.left = '0';
+    b.style.right = '0';
+    b.style.width = '100%';
+    b.setAttribute('data-scroll-lock', '1');
+  }
+
+  function unlockBody() {
+    const b = document.body;
+    if (!b.hasAttribute('data-scroll-lock')) return;
+    b.style.position = '';
+    b.style.top = '';
+    b.style.left = '';
+    b.style.right = '';
+    b.style.width = '';
+    b.removeAttribute('data-scroll-lock');
+    window.scrollTo(0, scrollLockY);
+  }
+
   APP.openMore = function () {
     APP.closeMore();
+    lockBody();
     const items = MORE_ITEMS.filter(function (it) { return !it[3] || DB.isAdmin(APP.user); });
     const wrap = document.createElement('div');
     wrap.id = 'moreSheet';
@@ -3594,6 +3620,7 @@ window.APP = (function () {
     const el = document.getElementById('moreSheet');
     if (el) el.remove();
     document.removeEventListener('keydown', escMore);
+    unlockBody();
   };
 
   function startAppNavLabels() {
