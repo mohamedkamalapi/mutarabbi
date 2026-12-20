@@ -330,7 +330,9 @@ html[dir="rtl"] .toasts{transform:translateX(50%)}
 }
 @media(max-width:900px){
   .shell{grid-template-columns:1fr}
-  .topbar{display:grid;grid-template-columns:auto 1fr auto;justify-content:normal;gap:8px;padding-inline:12px}
+  .topbar{display:grid;grid-template-columns:auto auto 1fr auto;justify-content:normal;gap:6px;padding-inline:12px}
+  .nav-toggle{display:grid}
+  .hdr-bell{justify-self:start}
   .brand{justify-self:center;justify-content:center}
   .brand-tag{display:none}
   .topbar-mid{position:static;transform:none;margin:0;display:flex;gap:6px}
@@ -555,6 +557,9 @@ html[dir="rtl"] .w-val{direction:rtl}
 <div id="app" hidden>
   <!-- ============ HEADER ============ -->
   <header id="topbar" class="topbar">
+    <button class="icon-btn nav-toggle" id="navToggle" aria-label="menu" data-i18n-aria="menu">
+      <svg viewBox="0 0 24 24" class="ic"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
     <button class="icon-btn hdr-bell" id="hdrBell" aria-label="notifications">
       <svg viewBox="0 0 24 24" class="ic"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
       <span class="badge" id="hdrBellBadge" hidden>0</span>
@@ -864,7 +869,7 @@ window.SEED = (function () {
 window.DB = (function () {
   const KEY = 'mutarabbi.state.v1';
   const SESSION = 'mutarabbi.session';
-  const APP_VERSION = '1.9.0';
+  const APP_VERSION = '2.0.0';
   let state = null;
 
   /* ---------- helpers ---------- */
@@ -1146,6 +1151,9 @@ window.DB = (function () {
   /* ---------- permissions ---------- */
   function isAdmin(m) { return !!m && m.role === 'admin'; }
   function isSheikh(m) { return !!m && m.role === 'sheikh'; }
+  function isLeader(m) { return !!m && state.groups.some(function (g) { return g.leaderId === m.id; }); }
+  /* only admins, leaders and the sheikh may open the day editor */
+  function canEditDay(m) { return !!m && (isAdmin(m) || isSheikh(m) || isLeader(m)); }
   function canLog(m, targetId) {
     if (!m) return false;
     if (isSheikh(m)) return false;
@@ -1173,7 +1181,7 @@ window.DB = (function () {
     notify: notify, unreadCount: unreadCount, markNotifsRead: markNotifsRead,
     chatUnread: chatUnread, markChatRead: markChatRead, sendMessage: sendMessage, deleteMessage: deleteMessage, react: react,
     audit: audit, session: session, setSession: setSession, clearSession: clearSession,
-    isAdmin: isAdmin, isSheikh: isSheikh, canLog: canLog, canView: canView
+    isAdmin: isAdmin, isSheikh: isSheikh, isLeader: isLeader, canEditDay: canEditDay, canLog: canLog, canView: canView
   };
 })();
 
@@ -1801,11 +1809,11 @@ window.Screens = (function () {
 
   /* ================= DAILY LOG ================= */
   let logDay = null;
-  function taskListHTML(member, day, mode) {
+  function taskListHTML(member, day, mode, forceEdit) {
     const view = mode || DB.state.logView || 'grid';
     const row = DB.getRow(member.id, day);
     const list = DB.tasksFor(member);
-    const canEdit = DB.canLog(APP.user, member.id);
+    const canEdit = !!forceEdit || DB.canLog(APP.user, member.id);
     let out = '', lastCat = null;
     out += '<div class="log-list' + (view === 'grid' ? ' log-grid' : '') + '">';
     list.forEach(function (tk) {
@@ -1953,6 +1961,7 @@ window.Screens = (function () {
   }
 
   function openDayEditor(member, y, m) {
+    if (!DB.canEditDay(APP.user)) return;
     const md = DB.hMonthDays(y, m);
     const today = DB.todayISO();
     const days = [];
@@ -1975,7 +1984,7 @@ window.Screens = (function () {
     const listEl = wrap.querySelector('#edList');
     const selEl = wrap.querySelector('#edDay');
     function paint() {
-      listEl.innerHTML = taskListHTML(member, cur, 'list');
+      listEl.innerHTML = taskListHTML(member, cur, 'list', true);
       bindTaskRows(listEl, member, cur, paint);
     }
     selEl.onchange = function () { cur = selEl.value; paint(); };
@@ -2118,7 +2127,7 @@ window.Screens = (function () {
 
     /* table */
     html += '<div class="card" style="margin-top:14px;padding:10px"><div class="row" style="padding:4px 6px 10px"><b>' + esc(t('month_table')) + '</b><span class="spacer"></span>' +
-      (DB.canLog(u, member.id) ? '<button class="btn btn-sm btn-primary" id="repEditDay">' + UI.icon('edit') + esc(t('edit_day')) + '</button>' : '') +
+      (DB.canEditDay(u) ? '<button class="btn btn-sm btn-primary" id="repEditDay">' + UI.icon('edit') + esc(t('edit_day')) + '</button>' : '') +
       '</div>' + monthTableHTML(member, repY, repM) + '</div>';
     return html;
   }
@@ -3299,6 +3308,10 @@ window.APP = (function () {
     if (moreBtn) moreBtn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); APP.openMore(); };
 
     document.getElementById('hdrBell').onclick = function () { location.hash = '#/notifications'; };
+    const navT = document.getElementById('navToggle');
+    if (navT) navT.onclick = function () { document.getElementById('sidenav').classList.toggle('open'); };
+    const scrimEl = document.getElementById('scrim');
+    if (scrimEl) scrimEl.onclick = closeNav;
     document.getElementById('navFoot').innerHTML = 'مُتَرَبِّي · v' + DB.APP_VERSION + '<br>' + UI.esc(UI.t('demo_data_note'));
     document.getElementById('brandName').textContent = APP.lang === 'ar' ? DB.state.appName_ar : DB.state.appName_en;
     document.getElementById('brandTag').textContent = UI.t('app_tag');
