@@ -219,9 +219,12 @@ html[dir="rtl"] .group-head{color:var(--green-2)}
 [data-theme="dark"] .group-head{color:var(--gold-2)}
 .group-head:before{content:"";width:4px;height:16px;border-radius:3px;background:var(--gold)}
 .day-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.day-strip.fade-l{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16px);mask-image:linear-gradient(to right,transparent 0,#000 16px)}
 .day-pill{flex:none;min-width:56px;padding:8px 6px;border-radius:12px;border:1px solid var(--border);background:var(--card);text-align:center;font-size:11px;color:var(--muted)}
 .day-pill b{display:block;font-size:15px;color:var(--text)}
-.day-pill.today{border-color:var(--gold);background:rgba(201,162,75,.12)}
+.day-pill.today{border-color:transparent;background:linear-gradient(140deg,var(--gold),var(--gold-2));color:#3A2C08;box-shadow:var(--shadow-sm)}
+.day-pill.today b{color:#3A2C08;font-size:16px}
+.day-pill.today .tiny{color:#5C4712;font-weight:700}
 
 /* ===== reports / monthly table ===== */
 .mtable-wrap{overflow:auto;max-height:70vh;border:1px solid var(--border);border-radius:var(--r);background:var(--card)}
@@ -955,7 +958,7 @@ window.SEED = (function () {
 window.DB = (function () {
   const KEY = 'mutarabbi.state.v1';
   const SESSION = 'mutarabbi.session';
-  const APP_VERSION = '2.2.0';
+  const APP_VERSION = '2.2.1';
   let state = null;
 
   /* ---------- helpers ---------- */
@@ -2085,11 +2088,12 @@ window.Screens = (function () {
 
     /* day strip */
     const strip = [];
-    for (let i = 6; i >= 0; i--) {
+    for (let i = 0; i <= 6; i++) {
       const d = DB.addDays(new Date(), -i);
       const k = DB.iso(d);
       const sc = DB.dayScore(member, k);
-      strip.push('<button class="day-pill' + (k === logDay ? ' today' : '') + '" data-day="' + k + '">' + esc(new Intl.DateTimeFormat(UI.locale(), { weekday: 'short' }).format(d)) + '<b>' + num(d.getDate()) + '</b><span class="tiny">' + num(sc.pct) + '%</span></button>');
+      const lbl = i === 0 ? t('today') : new Intl.DateTimeFormat(UI.locale(), { weekday: 'short' }).format(d);
+      strip.push('<button class="day-pill' + (k === logDay ? ' today' : '') + '" data-day="' + k + '">' + esc(lbl) + '<b>' + num(d.getDate()) + '</b><span class="tiny">' + num(sc.pct) + '%</span></button>');
     }
     html += '<div class="day-strip">' + strip.join('') + '</div>';
 
@@ -2104,6 +2108,11 @@ window.Screens = (function () {
   function bindLog(root) {
     const u = APP.user;
     const member = DB.memberById(APP.logTarget || u.id) || u;
+    const ds = root.querySelector('.day-strip');
+    if (ds) {
+      ds.scrollLeft = 0;
+      if (ds.scrollWidth > ds.clientWidth + 2) ds.classList.add('fade-l');
+    }
     const sel = root.querySelector('#logMember');
     if (sel) sel.onchange = function () { APP.logTarget = sel.value; APP.render(); };
     const vt = root.querySelector('#logViewToggle');
