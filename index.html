@@ -583,19 +583,23 @@ html[dir="rtl"] .w-val{direction:rtl}
 @media(max-width:760px){.w-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.sum-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* home 3-up stats stay side by side on phones (value centred over its label) */
-@media(max-width:560px){
-  .stats3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
-  .stats3 .stat{padding:12px 6px;align-items:center;text-align:center;gap:6px}
-  .stats3 .stat .v{font-size:16px;line-height:1.2}
-  .stats3 .stat .k{font-size:10.5px;line-height:1.3}
-}
 
 /* numbers in a badge so a lone Arabic zero never reads as a stray dot */
 .nchip{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--green);font-weight:800;font-size:13px;line-height:1;direction:ltr;unicode-bidi:isolate;flex:none}
 .stat.accent .nchip{background:rgba(255,255,255,.22);color:#fff}
 .stat.gold .nchip{background:rgba(58,44,8,.16);color:#3A2C08}
-.stats3 .stat .v .nchip{min-width:22px;height:22px;font-size:12.5px;padding:0 7px}
+
+/* weekly bars chart (dashboard) */
+.wkbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;margin-top:14px}
+.wkbar{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.wkbar .bv{position:absolute;inset-inline:0;text-align:center;font-size:10px;font-weight:800;color:var(--muted);direction:ltr;unicode-bidi:isolate;line-height:1}
+.wkbar .btrack{position:relative;width:100%;max-width:26px;height:84px;display:flex;align-items:flex-end}
+.wkbar .btrack i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--green-3),var(--green))}
+.wkbar.zero .btrack i{background:color-mix(in srgb,var(--muted) 26%,var(--card))}
+.wkbar.zero .bv{color:color-mix(in srgb,var(--muted) 70%,var(--card))}
+.wkbar .bd{font-size:10px;font-weight:700;color:var(--muted);line-height:1;white-space:nowrap}
+.wkavg{display:flex;align-items:center;gap:6px;margin-top:14px;padding-top:11px;border-top:1px solid var(--border);font-size:12.5px;font-weight:700;color:var(--muted)}
+.wkavg b{color:var(--green);font-size:13.5px}
 
 </style>
 </head>
@@ -921,7 +925,7 @@ window.SEED = (function () {
 window.DB = (function () {
   const KEY = 'mutarabbi.state.v1';
   const SESSION = 'mutarabbi.session';
-  const APP_VERSION = '2.0.8';
+  const APP_VERSION = '2.0.9';
   let state = null;
 
   /* ---------- helpers ---------- */
@@ -1810,7 +1814,7 @@ window.Screens = (function () {
       '<div class="s">' + esc(APP.lang === 'ar' ? motiv.src_ar : motiv.src_en) + '</div></div></div>';
 
     if (!DB.isSheikh(u)) {
-      html += '<div class="divider"></div><div class="grid g3 stats3" style="margin-top:14px">' +
+      html += '<div class="divider"></div><div class="grid g3" style="margin-top:14px">' +
         stat(UI.frac(s.done, s.total), t('today_progress'), 'accent') +
         stat(chip(DB.streak(u)) + (APP.lang === 'ar' ? ' يوم' : ''), t('streak'), '') +
         stat(num(DB.completionIn(u, DB.addDays(new Date(), -6), new Date()).pct) + '%', t('week_summary'), 'gold') +
@@ -1833,6 +1837,25 @@ window.Screens = (function () {
         stat(num(avg) + '%', t('completion_rate'), '') +
         stat(num(DB.state.groups.length), t('nav_levels').replace('المستويات', 'المجموعات'), 'gold') +
         '</div>';
+      const wkDays = [];
+      for (let i = 6; i >= 0; i--) {
+        const dd = DB.addDays(new Date(), -i);
+        const key = DB.iso(dd);
+        const p = all.length ? Math.round(all.reduce(function (a, m) { return a + DB.dayScore(m, key).pct; }, 0) / all.length) : 0;
+        wkDays.push({ d: dd, p: p });
+      }
+      const wkAvg = Math.round(wkDays.reduce(function (a, x) { return a + x.p; }, 0) / wkDays.length);
+      const WD = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+      html += '<div class="card card-pad" style="margin-top:14px">' +
+        '<h3 style="font-size:15px">' + esc(APP.lang === 'ar' ? 'الإنجاز خلال الأسبوع' : 'Weekly completion') + '</h3>' +
+        '<div class="wkbars">' + wkDays.map(function (x) {
+          const nm2 = t(WD[x.d.getDay()]).replace(/^ال/, '');
+          return '<div class="wkbar' + (x.p ? '' : ' zero') + '">' +
+            '<div class="btrack"><i style="height:' + Math.max(3, x.p) + '%"></i>' +
+            '<span class="bv" style="bottom:calc(' + Math.max(3, x.p) + '% + 4px)">' + num(x.p) + '٪</span></div>' +
+            '<div class="bd">' + esc(nm2) + '</div></div>';
+        }).join('') + '</div>' +
+        '<div class="wkavg">' + esc(APP.lang === 'ar' ? 'متوسط الأسبوع' : 'Week average') + ' <b>' + num(wkAvg) + '٪</b></div></div>';
       html += '<div class="grid g2" style="margin-top:14px">' +
         '<div class="card card-pad"><div class="row"><h3 style="font-size:15px">' + esc(t('top_performers')) + '</h3></div><div style="margin-top:10px">' +
         top.map(function (x, i) { return '<div class="lb-row" style="padding-inline:0"><div class="lb-rank">' + num(i + 1) + '</div><div class="lb-name">' + esc(nm(x.m)) + '</div><div class="lb-pts">' + num(x.p) + '</div></div>'; }).join('') +
