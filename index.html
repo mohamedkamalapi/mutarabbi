@@ -482,6 +482,19 @@ body[data-route="chat"] .chat-shell{flex:1;min-height:0;height:auto;border-radiu
 .mem-act.danger:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
 @media(max-width:760px){.mem-list{grid-template-columns:1fr}}
 
+/* ===== monthly table: fit a phone screen, day column pinned ===== */
+.mtable-wrap{overflow-x:auto;overflow-y:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch;box-shadow:inset 14px 0 14px -14px rgba(9,26,20,.28),inset -14px 0 14px -14px rgba(9,26,20,.28)}
+.mtable-wrap::-webkit-scrollbar{height:6px}
+.mtable-wrap::-webkit-scrollbar-thumb{background:rgba(15,61,46,.25);border-radius:6px}
+@media(max-width:560px){
+  .mtable{font-size:10px;width:100%}
+  .mtable th,.mtable td{padding:4px 2px;font-size:9.5px}
+  .mtable thead th{font-size:9px;max-width:none;padding:3px 1px;letter-spacing:0}
+  .mtable tbody th,.mtable tbody td.daycol{min-width:56px;max-width:56px;font-size:9.5px;padding-inline:3px;line-height:1.15;white-space:normal}
+  .mtable td.cell{min-width:0;font-size:10px}
+  .mtable tfoot td,.mtable tfoot th{font-size:9px;padding:4px 2px}
+}
+
 /* ===== header: notifications bell + sync dot ===== */
 .hdr-bell{display:grid;flex:none}
 .hdr-bell .ic{width:20px;height:20px}
@@ -869,7 +882,7 @@ window.SEED = (function () {
 window.DB = (function () {
   const KEY = 'mutarabbi.state.v1';
   const SESSION = 'mutarabbi.session';
-  const APP_VERSION = '2.0.0';
+  const APP_VERSION = '2.0.1';
   let state = null;
 
   /* ---------- helpers ---------- */
