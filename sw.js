@@ -1,5 +1,5 @@
 /* service worker — offline-tolerant app shell */
-const CACHE = 'mutarabbi-v1.0.0';
+const CACHE = 'mutarabbi-v1.0.1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -18,16 +18,16 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin && url.hostname.indexOf('fonts.') < 0) return;
+  // network-first so a new deploy shows immediately; cache is the offline fallback
   e.respondWith(
-    caches.match(req).then(function (hit) {
-      const net = fetch(req).then(function (res) {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () { return hit; });
-      return hit || net;
+    fetch(req).then(function (res) {
+      if (res && res.status === 200) {
+        const copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (hit) { return hit || caches.match('./index.html'); });
     })
   );
 });
