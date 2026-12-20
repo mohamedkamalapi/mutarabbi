@@ -223,7 +223,7 @@ html[dir="rtl"] .group-head{color:var(--green-2)}
 .mtable tbody th,.mtable tbody td.daycol{position:sticky;inset-inline-start:0;z-index:2;background:var(--card);text-align:start;font-weight:700;min-width:78px}
 .mtable tbody tr.friday td,.mtable tbody tr.friday th{background:rgba(30,158,98,.09)}
 .mtable tbody tr:hover td{background:rgba(15,61,46,.04)}
-.mtable td.cell{cursor:pointer;min-width:28px;font-weight:700;direction:ltr;unicode-bidi:isolate}
+.mtable td.cell{min-width:28px;font-weight:700;direction:ltr;unicode-bidi:isolate}
 .mtable td.ok{color:var(--ok)}
 .mtable td.bad{color:var(--bad)}
 .mtable td.empty-cell{color:var(--border)}
@@ -327,10 +327,12 @@ html[dir="rtl"] .toasts{transform:translateX(50%)}
 }
 @media(max-width:900px){
   .shell{grid-template-columns:1fr}
-  .nav-toggle{display:grid}
-  .topbar-mid{display:flex;gap:6px;margin-inline:auto}
+  .topbar{display:grid;grid-template-columns:auto 1fr auto;justify-content:normal;gap:8px;padding-inline:12px}
+  .brand{justify-self:center;justify-content:center}
+  .brand-tag{display:none}
+  .topbar-mid{position:static;transform:none;margin:0;display:flex;gap:6px}
   .topbar-mid .tb-date,.topbar-mid .tb-dot,.topbar-mid #btnRefresh{display:none}
-  .tb-version{font-size:11px;padding:2px 7px}
+  .tb-version{font-size:11px;padding:2px 8px}
   .sidenav{position:fixed;top:0;inset-inline-start:0;height:100dvh;width:270px;z-index:120;transform:translateX(-102%);transition:transform .22s;box-shadow:var(--shadow)}
   html[dir="rtl"] .sidenav{transform:translateX(102%)}
   .sidenav.open{transform:none}
@@ -424,20 +426,80 @@ body[data-route="chat"] .fab-chat{display:none}
 .mk-bad{color:var(--bad)}
 .mk-none{color:var(--muted)}
 
-/* ===== "المزيد" bottom sheet ===== */
+/* ===== "المزيد" bottom sheet (iOS-style list) ===== */
 .more-sheet{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center}
 .more-sheet .ms-scrim{position:absolute;inset:0;background:rgba(9,26,20,.5);animation:msfade .18s ease}
-.ms-card{position:relative;width:min(520px,100%);background:var(--card);border:1px solid var(--border);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -14px 44px rgba(9,26,20,.32);padding:8px 12px calc(12px + env(safe-area-inset-bottom));animation:msup .22s ease;max-height:84dvh;overflow:auto}
-.ms-grip{width:44px;height:4px;border-radius:999px;background:var(--border);margin:6px auto 10px}
-.ms-title{font-size:12.5px;font-weight:800;color:var(--muted);padding:0 10px 6px}
-.ms-item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:var(--text);padding:13px 10px;border-radius:14px;font-size:14.5px;font-weight:600;text-align:start;font-family:inherit}
-.ms-item:active{background:rgba(15,61,46,.1)}
-.ms-item .ic{width:21px;height:21px;color:var(--green-3);flex:none}
-.ms-item.active{background:color-mix(in srgb,var(--green) 10%,var(--card))}
-.ms-item .nav-badge{margin-inline-start:auto}
+.ms-card{position:relative;width:min(520px,100%);background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -16px 48px rgba(9,26,20,.34);padding:0 0 calc(10px + env(safe-area-inset-bottom));animation:msup .24s cubic-bezier(.2,.9,.3,1);max-height:86dvh;display:flex;flex-direction:column;will-change:transform}
+.ms-grip{width:40px;height:5px;border-radius:999px;background:#DADDE0;margin:9px auto 3px;flex:none}
+.ms-head{display:flex;align-items:center;gap:10px;padding:6px 16px 8px;flex:none;touch-action:none}
+.ms-title{font-size:17px;font-weight:800;color:#12261F;flex:1;letter-spacing:-.2px}
+.ms-close{width:30px;height:30px;border-radius:50%;border:0;background:#F1F2F4;color:#6B7F76;display:grid;place-items:center;flex:none}
+.ms-close .ic{width:15px;height:15px;stroke-width:2.6}
+.ms-list{overflow:auto;padding:2px 8px 8px;-webkit-overflow-scrolling:touch}
+.ms-item{display:flex;align-items:center;gap:14px;width:100%;border:0;background:transparent;color:#12261F;padding:15px 10px;font-size:15.5px;font-weight:600;text-align:start;font-family:inherit;border-radius:14px;position:relative}
+.ms-item+.ms-item::before{content:'';position:absolute;inset-inline-start:60px;inset-inline-end:12px;top:0;height:1px;background:#EDEFF1}
+.ms-item:active{background:#F4F6F5}
+.ms-ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#EAF3EE;flex:none}
+.ms-ico .ic{width:21px;height:21px;stroke:var(--green-3);color:var(--green-3)}
+.ms-label{flex:1;min-width:0}
+.ms-chev{width:18px;height:18px;color:#C6CBC8;flex:none;transform:scaleX(-1)}
+.ms-item .nav-badge{margin:0}
 @keyframes msup{from{transform:translateY(100%)}to{transform:none}}
 @keyframes msfade{from{opacity:0}to{opacity:1}}
 @media(min-width:901px){.more-sheet{display:none}}
+
+/* ===== community chat: full screen ===== */
+body[data-route="chat"] .topbar{display:none}
+body[data-route="chat"] .tabbar{display:none}
+body[data-route="chat"] .main{padding:0;max-width:none}
+body[data-route="chat"] .fab-chat{display:none}
+body[data-route="chat"] .chat-wrap{display:flex;flex-direction:column;height:100dvh}
+.chat-top{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:linear-gradient(120deg,var(--green),var(--green-2));color:#fff;flex:none}
+.chat-back{width:38px;height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;flex:none}
+.chat-back .ic{width:20px;height:20px;stroke:var(--gold-2)}
+.chat-top-title{font-size:15.5px;font-weight:700;line-height:1.15}
+.chat-top-sub{font-size:11px;color:rgba(255,255,255,.66)}
+body[data-route="chat"] .chat-shell{flex:1;min-height:0;height:auto;border-radius:0;border:0;box-shadow:none}
+
+/* ===== members: cards, no horizontal overflow ===== */
+.mem-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mem-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow-sm);min-width:0;overflow:hidden}
+.mem-top{display:flex;align-items:flex-start;gap:8px}
+.mem-name{font-weight:700;font-size:14.5px;flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.mem-top .chip{flex:none;font-size:11px;padding:3px 8px}
+.mem-meta{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.mem-mail{font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:start}
+.mem-actions{display:flex;gap:6px;margin-top:10px}
+.mem-actions .btn{flex:1;justify-content:center;padding:6px 4px}
+@media(max-width:760px){.mem-list{grid-template-columns:1fr}}
+
+/* ===== header: notifications bell + sync dot ===== */
+.hdr-bell{display:grid;flex:none}
+.hdr-bell .ic{width:20px;height:20px}
+.hdr-bell .badge{top:-2px;inset-inline-end:-2px}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:#3ED598;box-shadow:0 0 0 3px rgba(62,213,152,.18);flex:none;display:inline-block}
+.sync-dot.off{background:#E0B33A;box-shadow:0 0 0 3px rgba(224,179,58,.18)}
+.sync-dot.pulse{animation:syncpulse .7s ease}
+@keyframes syncpulse{0%{box-shadow:0 0 0 0 rgba(62,213,152,.65)}100%{box-shadow:0 0 0 8px rgba(62,213,152,0)}}
+
+/* ===== reports: group / stage cards + drill list ===== */
+.sec-title{font-size:15px;font-weight:800;margin:20px 2px 10px;color:var(--text)}
+.pick-card{display:flex;flex-direction:column;gap:6px;text-align:start;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow-sm);font-family:inherit;color:var(--text);width:100%;min-width:0;transition:.15s}
+.pick-card:active{transform:scale(.99);background:color-mix(in srgb,var(--green) 4%,var(--card))}
+.pc-top{display:flex;align-items:center;gap:8px}
+.pc-name{font-weight:700;font-size:15px;flex:1;min-width:0;overflow-wrap:anywhere}
+.pc-chev .ic{width:17px;height:17px;color:var(--muted);transform:scaleX(-1)}
+.pc-meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.pc-foot{display:flex;gap:6px;margin-top:2px}
+.drill-list{display:flex;flex-direction:column;gap:10px}
+.drill-row{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow-sm);font-family:inherit;color:var(--text)}
+.drill-row.sel{border-color:var(--green-3);background:color-mix(in srgb,var(--green) 7%,var(--card))}
+.dr-top{display:flex;align-items:center;gap:8px}
+.dr-name{font-weight:700;font-size:14.5px;flex:1;min-width:0;overflow-wrap:anywhere}
+.dr-top .chip{flex:none;font-size:11.5px}
+.dr-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.bar{height:6px;border-radius:999px;background:var(--border);margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green-3),var(--ok));border-radius:999px}
 
 </style>
 </head>
@@ -451,8 +513,9 @@ body[data-route="chat"] .fab-chat{display:none}
 <div id="app" hidden>
   <!-- ============ HEADER ============ -->
   <header id="topbar" class="topbar">
-    <button class="icon-btn nav-toggle" id="navToggle" aria-label="menu" data-i18n-aria="menu">
-      <svg viewBox="0 0 24 24" class="ic"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <button class="icon-btn hdr-bell" id="hdrBell" aria-label="notifications">
+      <svg viewBox="0 0 24 24" class="ic"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span class="badge" id="hdrBellBadge" hidden>0</span>
     </button>
     <div class="brand">
       <div class="brand-text">
@@ -463,6 +526,7 @@ body[data-route="chat"] .fab-chat{display:none}
     <div class="topbar-mid" id="topbarMid">
       <span class="tb-date" id="tbDate"></span>
       <span class="tb-dot">•</span>
+      <span class="sync-dot" id="syncDot" title="متزامن"></span>
       <span class="tb-version" id="tbVersion">v1.0.0</span>
       <button class="icon-btn refresh" id="btnRefresh" title="تحديث" aria-label="refresh">
         <svg viewBox="0 0 24 24" class="ic"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
@@ -521,7 +585,7 @@ window.I18N = {
     active: 'نشط', inactive: 'موقوف', admin: 'مسؤول', sheikh: 'الشيخ', member: 'عضو',
     language: 'اللغة', theme: 'المظهر', refresh: 'تحديث', print: 'طباعة', pdf: 'PDF', png: 'صورة PNG',
     whatsapp: 'واتساب', export: 'تصدير', filter: 'تصفية', member_s: 'العضو', members: 'الأعضاء',
-    points: 'نقاط', streak: 'أيام متتابعة', rank: 'الترتيب', progress: 'الإنجاز',
+    points: 'نقاط', streak: 'أيام متتابعة', rank: 'الترتيب', progress: 'الإنجاز', edit_day: 'تعديل يوم', sync_on: 'متزامن', sync_off: 'غير متصل',
     completed: 'مكتمل', of: 'من', read: 'مقروء', unread: 'غير مقروء', mark_all_read: 'تعليم الكل كمقروء',
     no_data: 'لا توجد بيانات', saved: 'تم الحفظ', error: 'حدث خطأ', required: 'مطلوب',
     loading: 'جارٍ التحميل…', back: 'رجوع', details: 'التفاصيل', status: 'الحالة', date: 'التاريخ',
@@ -556,7 +620,7 @@ window.I18N = {
     settings_lang: 'اللغة', settings_theme: 'المظهر', settings_account: 'حسابي', settings_appearance: 'الشكل',
     app_name_label: 'اسم التطبيق', app_tag_label: 'الوصف', default_lang: 'اللغة الافتراضية',
     add_member: 'إضافة عضو', edit_member: 'تعديل عضو', add_task: 'إضافة مهمة',
-    add_group: 'إضافة مجموعة', add_level: 'إضافة مستوى', group_name: 'اسم المجموعة',
+    add_group: 'إضافة مجموعة', add_level: 'إضافة مرحلة', group_name: 'اسم المجموعة',
     promote_admin: 'ترقية إلى مسؤول', demote: 'إلغاء صلاحية المسؤول',
     make_sheikh: 'تعيين كشيخ', make_member: 'إرجاع كعضو', last_admin: 'لا يمكن إلغاء آخر مسؤول',
     audit_log: 'سجل التغييرات', role_changed: 'تم تغيير الدور', member_added: 'تمت إضافة العضو',
@@ -636,7 +700,7 @@ window.I18N = {
     settings_lang: 'Language', settings_theme: 'Theme', settings_account: 'My account', settings_appearance: 'Appearance',
     app_name_label: 'App name', app_tag_label: 'Tagline', default_lang: 'Default language',
     add_member: 'Add member', edit_member: 'Edit member', add_task: 'Add task',
-    add_group: 'Add group', add_level: 'Add level', group_name: 'Group name',
+    add_group: 'Add group', add_level: 'Add stage', group_name: 'Group name',
     promote_admin: 'Promote to admin', demote: 'Remove admin',
     make_sheikh: 'Make sheikh', make_member: 'Back to member', last_admin: 'Cannot remove the last admin',
     audit_log: 'Audit log', role_changed: 'Role changed', member_added: 'Member added',
@@ -1536,7 +1600,7 @@ window.Exports = (function () {
     const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     const body = UI.el('<div><div style="background:#EDEAE1;padding:14px;border-radius:14px;max-height:60vh;overflow:auto">' +
       '<img src="' + url + '" style="width:100%;display:block;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.15);border-radius:6px"></div>' +
-      '<div class="small muted" style="margin-top:10px">' + UI.esc(UI.t('tap_to_edit')) + '</div></div>');
+      '</div>');
     const foot = UI.el('<div class="row" style="width:100%;justify-content:flex-end">' +
       '<button class="btn" data-x>' + UI.t('cancel') + '</button>' +
       '<button class="btn" data-png>' + UI.icon('image') + UI.t('png') + '</button>' +
@@ -1689,6 +1753,77 @@ window.Screens = (function () {
 
   /* ================= DAILY LOG ================= */
   let logDay = null;
+  function taskListHTML(member, day) {
+    const row = DB.getRow(member.id, day);
+    const list = DB.tasksFor(member);
+    const canEdit = DB.canLog(APP.user, member.id);
+    let out = '', lastCat = null;
+    out += '<div class="log-list">';
+    list.forEach(function (tk) {
+      if (tk.cat !== lastCat) {
+        lastCat = tk.cat;
+        const cm = DB.state.catMeta[tk.cat] || { name_ar: tk.cat, name_en: tk.cat };
+        out += '</div><div class="group-head">' + esc(APP.lang === 'ar' ? cm.name_ar : cm.name_en) + '</div><div class="log-list">';
+      }
+      const v = row[tk.id];
+      const st = DB.taskState(tk, v, member);
+      const tgt = DB.levelTarget(tk, member.levelId);
+      const unit = APP.lang === 'ar' ? (tk.unit_ar || '') : (tk.unit_en || '');
+      if (tk.type === 'check') {
+        out += '<div class="log-item ' + (st === 'ok' ? 'done' : '') + '"><div class="log-ico">' + UI.icon(taskIcon(tk)) + '</div><div class="log-main"><div class="log-name">' + esc(APP.lang === 'ar' ? tk.name_ar : tk.name_en) + '</div>' +
+          '<div class="log-meta">' + (st === 'ok' ? esc(t('done')) : esc(t('not_logged'))) + '</div></div>' +
+          '<button class="tap ' + (st === 'ok' ? 'on' : '') + '" data-check="' + tk.id + '"' + (canEdit ? '' : ' disabled') + '>' + UI.icon('check') + '</button></div>';
+      } else {
+        const stepVal = tk.step || 1;
+        out += '<div class="log-item ' + (st === 'ok' ? 'done' : st === 'bad' ? 'fail' : '') + '"><div class="log-ico">' + UI.icon(taskIcon(tk)) + '</div><div class="log-main"><div class="log-name">' + esc(APP.lang === 'ar' ? tk.name_ar : tk.name_en) + '</div>' +
+          '<div class="log-meta">' + esc(t('target')) + ': ' + num(tgt) + ' ' + esc(unit) + (tk.cmp === 'lte' ? ' (' + esc(t('lte')) + ')' : '') + (stepVal > 1 ? ' · +' + num(stepVal) : '') + '</div></div>' +
+          '<div class="num-in">' +
+          '<button class="step" data-step="-1" data-task="' + tk.id + '"' + (canEdit ? '' : ' disabled') + ' aria-label="minus">−</button>' +
+          '<input type="number" inputmode="decimal" step="' + stepVal + '" value="' + (v == null ? '' : v) + '" data-num="' + tk.id + '" class="' + (st === 'ok' ? 'ok' : st === 'bad' ? 'bad' : '') + '"' + (canEdit ? '' : ' disabled') + '>' +
+          '<button class="step" data-step="1" data-task="' + tk.id + '"' + (canEdit ? '' : ' disabled') + ' aria-label="plus">+</button>' +
+          '<span class="num-target">' + esc(unit) + '</span></div></div>';
+      }
+    });
+    out += '</div>';
+    return out;
+  }
+
+  function bindTaskRows(root, member, day, after) {
+    const rerender = after || function () { APP.render(); };
+    root.querySelectorAll('[data-check]').forEach(function (b) {
+      b.onclick = function () {
+        const id = b.dataset.check;
+        const row = DB.getRow(member.id, day);
+        const next = !row[id];
+        DB.setLog(member.id, day, id, next);
+        if (next) notifyLog(member, DB.taskById(id));
+        rerender();
+      };
+    });
+    root.querySelectorAll('[data-step]').forEach(function (b) {
+      b.onclick = function () {
+        const tk = DB.taskById(b.dataset.task);
+        const row = DB.getRow(member.id, day);
+        const cur = Number(row[tk.id] || 0);
+        const step = Number(tk.step || 1) * Number(b.dataset.step);
+        const next = Math.max(0, Math.round((cur + step) * 100) / 100);
+        DB.setLog(member.id, day, tk.id, next === 0 ? null : next);
+        if (next > 0 && DB.taskState(tk, next, member) === 'ok') notifyLog(member, tk);
+        rerender();
+      };
+    });
+    root.querySelectorAll('[data-num]').forEach(function (inp) {
+      inp.onchange = function () {
+        const id = inp.dataset.num;
+        const v = inp.value === '' ? null : Number(inp.value);
+        DB.setLog(member.id, day, id, v);
+        const tk = DB.taskById(id);
+        if (v != null && DB.taskState(tk, v, member) === 'ok') notifyLog(member, tk);
+        rerender();
+      };
+    });
+  }
+
   function log() {
     const u = APP.user;
     if (DB.isSheikh(u)) {
@@ -1718,36 +1853,7 @@ window.Screens = (function () {
     }
     html += '<div class="day-strip">' + strip.join('') + '</div>';
 
-    const row = DB.getRow(member.id, logDay);
-    const list = DB.tasksFor(member);
-    let lastCat = null;
-    html += '<div class="log-list" style="margin-top:14px">';
-    list.forEach(function (tk) {
-      if (tk.cat !== lastCat) {
-        lastCat = tk.cat;
-        const cm = DB.state.catMeta[tk.cat] || { name_ar: tk.cat, name_en: tk.cat };
-        html += '</div><div class="group-head">' + esc(APP.lang === 'ar' ? cm.name_ar : cm.name_en) + '</div><div class="log-list">';
-      }
-      const v = row[tk.id];
-      const st = DB.taskState(tk, v, member);
-      const tgt = DB.levelTarget(tk, member.levelId);
-      const unit = APP.lang === 'ar' ? (tk.unit_ar || '') : (tk.unit_en || '');
-      if (tk.type === 'check') {
-        html += '<div class="log-item ' + (st === 'ok' ? 'done' : '') + '"><div class="log-ico">' + UI.icon(taskIcon(tk)) + '</div><div class="log-main"><div class="log-name">' + esc(APP.lang === 'ar' ? tk.name_ar : tk.name_en) + '</div>' +
-          '<div class="log-meta">' + (st === 'ok' ? esc(t('done')) : esc(t('not_logged'))) + '</div></div>' +
-          '<button class="tap ' + (st === 'ok' ? 'on' : '') + '" data-check="' + tk.id + '"' + (canEdit ? '' : ' disabled') + '>' + UI.icon('check') + '</button></div>';
-      } else {
-        const stepVal = tk.step || 1;
-        html += '<div class="log-item ' + (st === 'ok' ? 'done' : st === 'bad' ? 'fail' : '') + '"><div class="log-ico">' + UI.icon(taskIcon(tk)) + '</div><div class="log-main"><div class="log-name">' + esc(APP.lang === 'ar' ? tk.name_ar : tk.name_en) + '</div>' +
-          '<div class="log-meta">' + esc(t('target')) + ': ' + num(tgt) + ' ' + esc(unit) + (tk.cmp === 'lte' ? ' (' + esc(t('lte')) + ')' : '') + (stepVal > 1 ? ' · +' + num(stepVal) : '') + '</div></div>' +
-          '<div class="num-in">' +
-          '<button class="step" data-step="-1" data-task="' + tk.id + '"' + (canEdit ? '' : ' disabled') + ' aria-label="minus">−</button>' +
-          '<input type="number" inputmode="decimal" step="' + stepVal + '" value="' + (v == null ? '' : v) + '" data-num="' + tk.id + '" class="' + (st === 'ok' ? 'ok' : st === 'bad' ? 'bad' : '') + '"' + (canEdit ? '' : ' disabled') + '>' +
-          '<button class="step" data-step="1" data-task="' + tk.id + '"' + (canEdit ? '' : ' disabled') + ' aria-label="plus">+</button>' +
-          '<span class="num-target">' + esc(unit) + '</span></div></div>';
-      }
-    });
-    html += '</div>';
+    html += '<div style="margin-top:14px">' + taskListHTML(member, logDay) + '</div>';
 
     if (DB.isAdmin(u) && member.id !== u.id) {
       html += '<div class="small muted" style="margin-top:12px">' + esc(t('admin')) + ' — ' + esc(nm(member)) + '</div>';
@@ -1763,38 +1869,7 @@ window.Screens = (function () {
     root.querySelectorAll('[data-day]').forEach(function (b) {
       b.onclick = function () { logDay = b.dataset.day; APP.render(); };
     });
-    root.querySelectorAll('[data-check]').forEach(function (b) {
-      b.onclick = function () {
-        const id = b.dataset.check;
-        const row = DB.getRow(member.id, logDay);
-        const next = !row[id];
-        DB.setLog(member.id, logDay, id, next);
-        if (next) notifyLog(member, DB.taskById(id));
-        APP.render();
-      };
-    });
-    root.querySelectorAll('[data-step]').forEach(function (b) {
-      b.onclick = function () {
-        const tk = DB.taskById(b.dataset.task);
-        const row = DB.getRow(member.id, logDay);
-        const cur = Number(row[tk.id] || 0);
-        const step = Number(tk.step || 1) * Number(b.dataset.step);
-        const next = Math.max(0, Math.round((cur + step) * 100) / 100);
-        DB.setLog(member.id, logDay, tk.id, next === 0 ? null : next);
-        if (next > 0 && DB.taskState(tk, next, member) === 'ok') notifyLog(member, tk);
-        APP.render();
-      };
-    });
-    root.querySelectorAll('[data-num]').forEach(function (inp) {
-      inp.onchange = function () {
-        const id = inp.dataset.num;
-        const v = inp.value === '' ? null : Number(inp.value);
-        DB.setLog(member.id, logDay, id, v);
-        const tk = DB.taskById(id);
-        if (v != null && DB.taskState(tk, v, member) === 'ok') notifyLog(member, tk);
-        APP.render();
-      };
-    });
+    bindTaskRows(root, member, logDay);
   }
 
   function notifyLog(member, task) {
@@ -1804,10 +1879,77 @@ window.Screens = (function () {
     APP.updateBadges();
   }
 
+  function openDayEditor(member, y, m) {
+    const md = DB.hMonthDays(y, m);
+    const today = DB.todayISO();
+    const days = [];
+    for (let i = 1; i <= md.days; i++) {
+      const d = DB.addDays(md.start, i - 1);
+      const k = DB.iso(d);
+      if (k > today) break;
+      days.push({ k: k, d: d });
+    }
+    if (!days.length) { UI.toast(t('no_data'), 'err'); return; }
+    let cur = days[days.length - 1].k;
+    const wrap = document.createElement('div');
+    wrap.innerHTML = '<label class="field">' + esc(t('day')) + '<select id="edDay">' +
+      days.map(function (x) { return '<option value="' + x.k + '"' + (x.k === cur ? ' selected' : '') + '>' + esc(UI.fmtDate(x.d)) + '</option>'; }).join('') +
+      '</select></label><div id="edList" style="margin-top:12px;max-height:50dvh;overflow:auto;padding-inline-end:2px"></div>';
+    const foot = document.createElement('div');
+    foot.className = 'row';
+    foot.innerHTML = '<button class="btn btn-primary" style="flex:1;justify-content:center" data-done>' + esc(t('save')) + '</button>';
+    const modal = UI.modal({ title: t('edit_day') + ' · ' + nm(member), body: wrap, footer: foot });
+    const listEl = wrap.querySelector('#edList');
+    const selEl = wrap.querySelector('#edDay');
+    function paint() {
+      listEl.innerHTML = taskListHTML(member, cur);
+      bindTaskRows(listEl, member, cur, paint);
+    }
+    selEl.onchange = function () { cur = selEl.value; paint(); };
+    foot.querySelector('[data-done]').onclick = function () { modal.close(); APP.render(); };
+    paint();
+  }
+
   /* ================= REPORTS ================= */
+  let repDrill = null;
+
+  function drillScreen(d, u) {
+    const h = DB.hToday();
+    const y = repY == null ? h.y : repY;
+    const m = repM == null ? h.m : repM;
+    const md = DB.hMonthDays(y, m);
+    const isG = d.charAt(0) === 'g';
+    const id = d.slice(2);
+    const obj = isG ? DB.groupById(id) : DB.levelById(id);
+    if (!obj) { repDrill = null; return reports(); }
+    const from = md.start, to = DB.addDays(md.start, md.days - 1);
+    const rows = membersVisible(u).filter(function (mm) {
+      return mm.role !== 'sheikh' && (isG ? mm.groupId === id : mm.levelId === id);
+    }).map(function (mm) {
+      const c = DB.completionIn(mm, from, to);
+      return { m: mm, pts: DB.pointsIn(mm, from, to), pct: c.pct, done: c.done, total: c.total };
+    }).sort(function (a, b) { return b.pts - a.pts || b.pct - a.pct; });
+
+    let html = '<div class="page-head"><button class="btn" id="drillBack">' +
+      '<svg viewBox="0 0 24 24" class="ic"><path d="m9 6 6 6-6 6"/></svg>' + esc(t('back')) + '</button>' +
+      '<div><div class="page-title">' + esc(isG ? grp(obj) : lvl(obj)) + '</div>' +
+      '<div class="page-sub">' + num(rows.length) + ' ' + esc(t('members_count')) + ' · ' + esc(DB.hMonthName(m, APP.lang) + ' ' + num(y)) + '</div></div></div>';
+    html += '<div class="drill-list">' + rows.map(function (r) {
+      const g = DB.groupById(r.m.groupId);
+      return '<button class="drill-row' + (r.m.id === repMember ? ' sel' : '') + '" data-open="' + r.m.id + '">' +
+        '<div class="dr-top"><span class="dr-name">' + esc(nm(r.m)) + '</span><span class="chip">' + num(r.pts) + ' ' + esc(t('points')) + '</span></div>' +
+        '<div class="dr-meta">' + esc(g ? grp(g) : '') + ' · ' + UI.frac(r.done, r.total) + ' · ' + num(r.pct) + '%</div>' +
+        '<div class="bar"><i style="width:' + Math.min(100, r.pct) + '%"></i></div></button>';
+    }).join('') + '</div>';
+    if (!rows.length) html += '<div class="empty small">' + esc(t('no_data')) + '</div>';
+    return html;
+  }
+
+
   let repMember = null, repY = null, repM = null, repRankTask = 'fajr', repRankPeriod = 'month';
   function reports() {
     const u = APP.user;
+    if (repDrill) return drillScreen(repDrill, u);
     const visible = membersVisible(u);
     if (!repMember || !visible.some(function (m) { return m.id === repMember; })) repMember = u.id;
     const member = DB.memberById(repMember) || u;
@@ -1859,30 +2001,28 @@ window.Screens = (function () {
         return '<tr><td>' + num(i + 1) + '</td><td>' + esc(nm(r.m)) + '</td><td class="tiny muted">' + esc(g ? grp(g) : '') + '</td><td><b>' + UI.frac(r.count, r.days) + '</b></td><td>' + num(r.pct) + '%</td></tr>';
       }).join('') + '</tbody></table></div></div>';
 
-    /* stages + groups */
-    html += '<div class="grid g2" style="margin-top:14px">';
-    html += '<div class="card card-pad"><h3 style="font-size:15px">' + esc(t('levels_title')) + '</h3>';
-    DB.state.levels.forEach(function (l) {
-      const list = DB.state.members.filter(function (m) { return m.active && m.levelId === l.id && m.role !== 'sheikh'; });
-      html += '<div style="margin-top:10px"><div class="row"><b class="small">' + esc(lvl(l)) + '</b><span class="spacer"></span><span class="chip">' + num(list.length) + '</span></div>' +
-        '<div class="row wrap" style="gap:6px;margin-top:6px">' +
-        list.map(function (m) { return '<button class="btn btn-sm ' + (m.id === member.id ? 'btn-primary' : '') + '" data-pick="' + m.id + '">' + esc(nm(m)) + '</button>'; }).join('') +
-        '</div></div>';
-    });
-    html += '</div>';
-    html += '<div class="card card-pad"><h3 style="font-size:15px">' + esc(t('group')) + '</h3>';
-    DB.state.groups.forEach(function (g) {
-      const list = DB.state.members.filter(function (m) { return m.active && m.groupId === g.id; });
-      const leader = DB.memberById(g.leaderId);
-      html += '<div style="margin-top:10px"><div class="row"><b class="small">' + esc(grp(g)) + '</b><span class="spacer"></span><span class="chip">' + (leader ? esc(nm(leader)) : '') + '</span></div>' +
-        '<div class="row wrap" style="gap:6px;margin-top:6px">' +
-        list.map(function (m) { return '<button class="btn btn-sm ' + (m.id === member.id ? 'btn-primary' : '') + '" data-pick="' + m.id + '">' + esc(nm(m)) + '</button>'; }).join('') +
-        '</div></div>';
-    });
-    html += '</div></div>';
+    /* groups + stages as cards; tap to drill in */
+    html += '<div class="sec-title">' + esc(t('group')) + '</div><div class="grid g3">' +
+      DB.state.groups.map(function (g) {
+        const list = DB.state.members.filter(function (m) { return m.active && m.groupId === g.id; });
+        const leader = DB.memberById(g.leaderId);
+        return '<button class="pick-card" data-drill="g:' + g.id + '">' +
+          '<div class="pc-top"><span class="pc-name">' + esc(grp(g)) + '</span><span class="pc-chev">' + UI.icon('chevron') + '</span></div>' +
+          '<div class="pc-meta">' + (leader ? esc(t('leader')) + ': ' + esc(nm(leader)) : '—') + '</div>' +
+          '<div class="pc-foot"><span class="chip">' + num(list.length) + ' ' + esc(t('members_count')) + '</span></div></button>';
+      }).join('') + '</div>';
+    html += '<div class="sec-title">' + esc(t('levels_title')) + '</div><div class="grid g3">' +
+      DB.state.levels.map(function (l) {
+        const list = DB.state.members.filter(function (m) { return m.active && m.levelId === l.id && m.role !== 'sheikh'; });
+        return '<button class="pick-card" data-drill="l:' + l.id + '">' +
+          '<div class="pc-top"><span class="pc-name">' + esc(lvl(l)) + '</span><span class="pc-chev">' + UI.icon('chevron') + '</span></div>' +
+          '<div class="pc-foot"><span class="chip">' + num(list.length) + ' ' + esc(t('members_count')) + '</span></div></button>';
+      }).join('') + '</div>';
 
     /* table */
-    html += '<div class="card" style="margin-top:14px;padding:10px"><div class="row" style="padding:4px 6px 10px"><b>' + esc(t('month_table')) + '</b><span class="spacer"></span><span class="tiny muted">' + esc(t('tap_to_edit')) + '</span></div>' + monthTableHTML(member, repY, repM) + '</div>';
+    html += '<div class="card" style="margin-top:14px;padding:10px"><div class="row" style="padding:4px 6px 10px"><b>' + esc(t('month_table')) + '</b><span class="spacer"></span>' +
+      (DB.canLog(u, member.id) ? '<button class="btn btn-sm btn-primary" id="repEditDay">' + UI.icon('edit') + esc(t('edit_day')) + '</button>' : '') +
+      '</div>' + monthTableHTML(member, repY, repM) + '</div>';
     return html;
   }
 
@@ -1900,7 +2040,6 @@ window.Screens = (function () {
   function monthTableHTML(member, y, m) {
     const tasks = DB.activeTasks().filter(function (t) { return !t.levels || (member.levelId && t.levels.indexOf(member.levelId) >= 0); });
     const md = DB.hMonthDays(y, m);
-    const canEdit = DB.canLog(APP.user, member.id);
     let head1 = '<tr class="grp"><th rowspan="2" style="inset-inline-start:0">' + esc(t('day')) + '</th>';
     let head2 = '<tr class="sub">';
     let lastCat = null, span = 0;
@@ -1939,7 +2078,7 @@ window.Screens = (function () {
         if (st === 'none') label = '·';
         else if (tk.type === 'check') { label = st === 'ok' ? '✓' : '✗'; cls = st === 'ok' ? 'ok' : 'bad'; }
         else { label = num(v); cls = st === 'ok' ? 'ok' : 'bad'; }
-        body += '<td class="cell ' + cls + '" data-cell="' + dk + '|' + tk.id + '"' + (canEdit ? '' : ' style="cursor:default"') + '>' + label + '</td>';
+        body += '<td class="cell ' + cls + '">' + label + '</td>';
       });
       body += '</tr>';
     }
@@ -1967,26 +2106,15 @@ window.Screens = (function () {
     if (ms) ms.onchange = function () { repMember = ms.value; APP.render(); };
     const mns = root.querySelector('#repMonthSel');
     if (mns) mns.onchange = function () { const p = mns.value.split('-'); repY = +p[0]; repM = +p[1]; APP.render(); };
-    root.querySelectorAll('[data-cell]').forEach(function (td) {
-      td.onclick = function () {
-        if (!DB.canLog(u, member.id)) { UI.toast(t('no_permission'), 'err'); return; }
-        const p = td.dataset.cell.split('|');
-        const dk = p[0], tid = p[1];
-        const tk = DB.taskById(tid);
-        const row = DB.getRow(member.id, dk);
-        if (tk.type === 'check') {
-          DB.setLog(member.id, dk, tid, !row[tid]);
-          APP.render();
-        } else {
-          UI.prompt(nm(member) + ' · ' + (APP.lang === 'ar' ? tk.name_ar : tk.name_en), [{ name: 'v', label: t('actual'), type: 'number', value: row[tid] == null ? '' : row[tid], step: '0.25' }], function (out) {
-            DB.setLog(member.id, dk, tid, out.v === '' ? null : Number(out.v));
-            APP.render();
-          });
-        }
-      };
+    const edDay = root.querySelector('#repEditDay');
+    if (edDay) edDay.onclick = function () { openDayEditor(member, repY, repM); };
+    root.querySelectorAll('[data-drill]').forEach(function (b) {
+      b.onclick = function () { repDrill = b.dataset.drill; APP.render(); window.scrollTo(0, 0); };
     });
-    root.querySelectorAll('[data-pick]').forEach(function (b) {
-      b.onclick = function () { repMember = b.dataset.pick; APP.render(); };
+    const db = root.querySelector('#drillBack');
+    if (db) db.onclick = function () { repDrill = null; APP.render(); };
+    root.querySelectorAll('[data-open]').forEach(function (b) {
+      b.onclick = function () { repMember = b.dataset.open; repDrill = null; APP.render(); window.scrollTo(0, 0); };
     });
     const rk = root.querySelector('#rankTask');
     if (rk) rk.onchange = function () { repRankTask = rk.value; APP.render(); };
@@ -2244,7 +2372,9 @@ window.Screens = (function () {
   function chat() {
     const u = APP.user;
     const msgs = DB.state.messages.slice(-200);
-    let html = '<div class="page-head"><div><div class="page-title">' + esc(t('chat_title')) + '</div><div class="page-sub">' + esc(t('chat_sub')) + ' · ' + num(DB.state.members.filter(function (m) { return m.active; }).length) + ' ' + esc(t('members')) + '</div></div></div>';
+    let html = '<div class="chat-wrap"><div class="chat-top"><button class="chat-back" id="chatBack" aria-label="' + esc(t('back')) + '"><svg viewBox="0 0 24 24" class="ic"><path d="m9 6 6 6-6 6"/></svg></button>' +
+      '<div class="chat-top-txt"><div class="chat-top-title">' + esc(t('chat_title')) + '</div>' +
+      '<div class="chat-top-sub">' + esc(t('chat_sub')) + ' · ' + num(DB.state.members.filter(function (m) { return m.active; }).length) + ' ' + esc(t('members')) + '</div></div></div>';
     html += '<div class="card chat-shell"><div class="chat-body" id="chatBody">';
     if (!msgs.length) html += UI.emptyState(t('no_messages'));
     msgs.forEach(function (m) {
@@ -2268,12 +2398,14 @@ window.Screens = (function () {
     html += '</div><div class="chat-input">' +
       '<button class="mini-btn" id="chatImg" title="' + esc(t('attach_image')) + '">' + UI.icon('image') + '</button>' +
       '<textarea id="chatText" placeholder="' + esc(t('type_msg')) + '" rows="1"></textarea>' +
-      '<button class="btn btn-primary" id="chatSend" style="padding:11px 14px">' + UI.icon('send') + '</button></div></div>';
+      '<button class="btn btn-primary" id="chatSend" style="padding:11px 14px">' + UI.icon('send') + '</button></div></div></div>';
     return html;
   }
 
   function bindChat(root) {
     const u = APP.user;
+    const bk = root.querySelector('#chatBack');
+    if (bk) bk.onclick = function () { location.hash = '#/home'; };
     const body = root.querySelector('#chatBody');
     if (body) body.scrollTop = body.scrollHeight;
     DB.markChatRead(u.id); APP.updateBadges();
@@ -2338,10 +2470,15 @@ window.Screens = (function () {
 
   /* ================= LEVELS ================= */
   function levels() {
-    let html = '<div class="page-head"><div><div class="page-title">' + esc(t('levels_title')) + '</div><div class="page-sub">' + esc(t('members')) + ' · ' + num(DB.state.members.filter(function (m) { return m.active && m.role !== 'sheikh'; }).length) + '</div></div></div>';
+    const isAdmin = DB.isAdmin(APP.user);
+    const count = DB.state.members.filter(function (m) { return m.active && m.role !== 'sheikh'; }).length;
+    let html = '<div class="page-head"><div><div class="page-title">' + esc(t('levels_title')) + '</div><div class="page-sub">' + esc(t('members')) + ' · ' + num(count) + '</div></div><div class="spacer"></div>' +
+      (isAdmin ? '<button class="btn btn-primary" id="lvlAdd">' + UI.icon('plus') + esc(t('add_level')) + '</button>' : '') + '</div>';
     html += '<div class="grid g2">' + DB.state.levels.map(function (l) {
       const list = DB.state.members.filter(function (m) { return m.active && m.levelId === l.id && m.role !== 'sheikh'; });
-      return '<div class="card card-pad"><div class="row"><h3 style="font-size:16px">' + esc(lvl(l)) + '</h3><span class="spacer"></span><span class="chip">' + num(list.length) + ' ' + esc(t('members_count')) + '</span></div>' +
+      return '<div class="card card-pad" data-lvlcard="' + l.id + '"><div class="row"><h3 style="font-size:16px">' + esc(lvl(l)) + '</h3><span class="spacer"></span><span class="chip">' + num(list.length) + ' ' + esc(t('members_count')) + '</span></div>' +
+        (isAdmin ? '<div class="row" style="margin-top:8px;gap:6px"><button class="btn btn-sm" data-lvledit="' + l.id + '">' + UI.icon('edit') + esc(t('edit')) + '</button>' +
+          '<button class="btn btn-sm btn-danger" data-lvldel="' + l.id + '">' + UI.icon('trash') + esc(t('delete')) + '</button></div>' : '') +
         '<div class="row wrap" style="margin-top:12px;gap:6px">' + list.map(function (m) {
           const g = DB.groupById(m.groupId);
           return '<span class="chip" title="' + esc(g ? grp(g) : '') + '">' + esc(nm(m)) + '</span>';
@@ -2357,6 +2494,43 @@ window.Screens = (function () {
           '<div class="row wrap" style="margin-top:10px;gap:6px">' + list.map(function (m) { return '<span class="chip">' + esc(nm(m)) + '</span>'; }).join('') + '</div></div>';
       }).join('') + '</div>';
     return html;
+  }
+
+  function bindLevelsScreen(root) {
+    if (!DB.isAdmin(APP.user)) return;
+    const add = root.querySelector('#lvlAdd');
+    if (add) add.onclick = function () {
+      UI.prompt(t('add_level'), [{ name: 'n', label: t('name') }], function (o) {
+        const name = (o.n || '').trim();
+        if (!name) { UI.toast(t('required'), 'err'); return; }
+        DB.state.levels.push({ id: DB.uid('lv'), name_ar: name, name_en: name, order: DB.state.levels.length });
+        DB.save(); APP.render(); UI.toast(t('saved'), 'ok');
+      });
+    };
+    root.querySelectorAll('[data-lvledit]').forEach(function (b) {
+      b.onclick = function () {
+        const l = DB.levelById(b.dataset.lvledit);
+        if (!l) return;
+        UI.prompt(t('edit') + ' · ' + lvl(l), [{ name: 'n', label: t('name'), value: l.name_ar }], function (o) {
+          const name = (o.n || '').trim();
+          if (!name) { UI.toast(t('required'), 'err'); return; }
+          l.name_ar = name; l.name_en = name;
+          DB.save(); APP.render(); UI.toast(t('saved'), 'ok');
+        });
+      };
+    });
+    root.querySelectorAll('[data-lvldel]').forEach(function (b) {
+      b.onclick = async function () {
+        const l = DB.levelById(b.dataset.lvldel);
+        if (!l) return;
+        const inStage = DB.state.members.filter(function (m) { return m.levelId === l.id; });
+        const extra = inStage.length ? '\n' + num(inStage.length) + ' ' + t('members_count') + ' — ' + (APP.lang === 'ar' ? 'هيتشالوا من المرحلة دي.' : 'they will be removed from this stage.') : '';
+        if (!(await UI.confirm(t('confirm_delete') + '\n' + lvl(l) + extra))) return;
+        inStage.forEach(function (m) { m.levelId = null; });
+        DB.state.levels = DB.state.levels.filter(function (x) { return x.id !== l.id; });
+        DB.save(); APP.render(); UI.toast(t('saved'), 'ok');
+      };
+    });
   }
 
   /* ================= NOTIFICATIONS ================= */
@@ -2420,7 +2594,7 @@ window.Screens = (function () {
   return {
     home: home, log: log, bindLog: bindLog, reports: reports, bindReports: bindReports,
     consistency: consistency, bindConsistency: bindConsistency, competition: competition, bindCompetition: bindCompetition,
-    chat: chat, bindChat: bindChat, levels: levels, notifications: notifications, profile: profile, bindProfile: bindProfile,
+    chat: chat, bindChat: bindChat, levels: levels, bindLevelsScreen: bindLevelsScreen, notifications: notifications, profile: profile, bindProfile: bindProfile,
     membersVisible: membersVisible, monthTableHTML: monthTableHTML, nm: nm, lvl: lvl, grp: grp,
     get repMember() { return repMember; }, set repMember(v) { repMember = v; },
     get repY() { return repY; }, get repM() { return repM; }, set repMonth(p) { repY = p[0]; repM = p[1]; }
@@ -2543,19 +2717,20 @@ window.Settings = (function () {
   /* ---------- members ---------- */
   function members() {
     const list = DB.state.members.slice().sort(function (a, b) { return (a.groupId || '').localeCompare(b.groupId || '') || a.order - b.order; });
-    let html = '<div class="row" style="margin-bottom:12px"><button class="btn btn-primary" id="addMember">' + UI.icon('plus') + esc(t('add_member')) + '</button><span class="spacer"></span>' +
-      '<div class="search" style="width:230px">' + UI.icon('search') + '<input id="memSearch" placeholder="' + esc(t('search')) + '"></div></div>';
-    html += '<div class="table-wrap"><table id="memTable"><thead><tr><th>' + esc(t('name')) + '</th><th>' + esc(t('role')) + '</th><th>' + esc(t('level')) + '</th><th>' + esc(t('group')) + '</th><th>' + esc(t('join_date')) + '</th><th></th></tr></thead><tbody>';
+    let html = '<div class="row wrap" style="margin-bottom:12px;gap:8px"><button class="btn btn-primary" id="addMember">' + UI.icon('plus') + esc(t('add_member')) + '</button>' +
+      '<div class="search" style="flex:1;min-width:150px">' + UI.icon('search') + '<input id="memSearch" placeholder="' + esc(t('search')) + '"></div></div>';
+    html += '<div class="mem-list" id="memTable">';
     list.forEach(function (m) {
-      html += '<tr data-id="' + m.id + '" data-name="' + esc((m.name_ar + ' ' + (m.name_en || '')).toLowerCase()) + '">' +
-        '<td><b>' + esc(nm(m)) + '</b>' + (m.active ? '' : ' <span class="tiny muted">(' + esc(t('inactive')) + ')</span>') + '<div class="tiny muted">' + esc(m.email) + '</div></td>' +
-        '<td>' + esc(t(m.role)) + '</td><td>' + esc(lvl(DB.levelById(m.levelId)) || '—') + '</td><td>' + esc(grp(DB.groupById(m.groupId)) || '—') + '</td>' +
-        '<td class="tiny">' + esc(UI.num(m.joinDate || '')) + '</td>' +
-        '<td style="white-space:nowrap"><button class="btn btn-sm" data-edit="' + m.id + '">' + UI.icon('edit') + '</button> ' +
-        '<button class="btn btn-sm" data-reset="' + m.id + '" title="' + esc(t('reset_pass')) + '">' + UI.icon('lock') + '</button> ' +
-        '<button class="btn btn-sm btn-danger" data-del="' + m.id + '">' + UI.icon('trash') + '</button></td></tr>';
+      html += '<div class="mem-card" data-id="' + m.id + '" data-name="' + esc((m.name_ar + ' ' + (m.name_en || '')).toLowerCase()) + '">' +
+        '<div class="mem-top"><div class="mem-name">' + esc(nm(m)) + (m.active ? '' : ' <span class="tiny muted">(' + esc(t('inactive')) + ')</span>') + '</div>' +
+        '<span class="chip">' + esc(t(m.role)) + '</span></div>' +
+        '<div class="mem-meta">' + esc(lvl(DB.levelById(m.levelId)) || '—') + ' · ' + esc(grp(DB.groupById(m.groupId)) || '—') + '</div>' +
+        '<div class="mem-mail">' + esc(m.email || '') + '</div>' +
+        '<div class="mem-actions"><button class="btn btn-sm" data-edit="' + m.id + '">' + UI.icon('edit') + '</button>' +
+        '<button class="btn btn-sm" data-reset="' + m.id + '" title="' + esc(t('reset_pass')) + '">' + UI.icon('lock') + '</button>' +
+        '<button class="btn btn-sm btn-danger" data-del="' + m.id + '">' + UI.icon('trash') + '</button></div></div>';
     });
-    html += '</tbody></table></div>';
+    html += '</div>';
     return html;
   }
 
@@ -2631,7 +2806,7 @@ window.Settings = (function () {
     const s = root.querySelector('#memSearch');
     if (s) s.oninput = function () {
       const q = s.value.toLowerCase();
-      root.querySelectorAll('#memTable tbody tr').forEach(function (tr) {
+      root.querySelectorAll('#memTable .mem-card').forEach(function (tr) {
         tr.style.display = tr.dataset.name.indexOf(q) >= 0 ? '' : 'none';
       });
     };
@@ -2891,8 +3066,23 @@ window.APP = (function () {
 
   APP.t = function (k) { return UI.t(k); };
 
+  APP.syncPulse = function () {
+    const d = document.getElementById('syncDot');
+    if (!d) return;
+    d.classList.remove('pulse');
+    void d.offsetWidth;
+    d.classList.add('pulse');
+  };
+
   APP.boot = function () {
     DB.load();
+    if (!DB.__wrapped) {
+      const _save = DB.save;
+      DB.save = function () { const r = _save.apply(DB, arguments); APP.syncPulse(); return r; };
+      DB.__wrapped = true;
+    }
+    window.addEventListener('online', function () { APP.updateBadges(); APP.syncPulse(); });
+    window.addEventListener('offline', function () { APP.updateBadges(); });
     APP.lang = DB.state.lang || 'ar';
     APP.applyTheme();
     const sid = DB.session();
@@ -3003,6 +3193,7 @@ window.APP = (function () {
     const moreBtn = tabs.querySelector('[data-more]');
     if (moreBtn) moreBtn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); APP.openMore(); };
 
+    document.getElementById('hdrBell').onclick = function () { location.hash = '#/notifications'; };
     document.getElementById('navFoot').innerHTML = 'مُتَرَبِّي · v' + DB.APP_VERSION + '<br>' + UI.esc(UI.t('demo_data_note'));
     document.getElementById('brandName').textContent = APP.lang === 'ar' ? DB.state.appName_ar : DB.state.appName_en;
     document.getElementById('brandTag').textContent = UI.t('app_tag');
@@ -3018,7 +3209,6 @@ window.APP = (function () {
         if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); });
       }, 500);
     };
-    document.getElementById('navToggle').onclick = function () { document.getElementById('sidenav').classList.toggle('open'); };
     document.getElementById('scrim').onclick = closeNav;
     document.getElementById('fabChat').onclick = function () { location.hash = '#/chat'; };
 
@@ -3073,17 +3263,37 @@ window.APP = (function () {
     wrap.className = 'more-sheet';
     wrap.innerHTML = '<div class="ms-scrim" data-close="1"></div>' +
       '<div class="ms-card" role="dialog" aria-modal="true" aria-label="' + UI.esc(UI.t('more')) + '">' +
-      '<div class="ms-grip"></div><div class="ms-title">' + UI.esc(UI.t('more')) + '</div>' +
-      items.map(function (it) {
+      '<div class="ms-grip"></div>' +
+      '<div class="ms-head"><div class="ms-title">' + UI.esc(UI.t('more')) + '</div>' +
+      '<button class="ms-close" data-close="1" aria-label="' + UI.esc(UI.t('close')) + '">' + UI.icon('x') + '</button></div>' +
+      '<div class="ms-list">' + items.map(function (it) {
         return '<button class="ms-item' + (APP.route === it[0] ? ' active' : '') + '" data-go="' + it[0] + '">' +
-          UI.icon(it[1]) + '<span>' + UI.esc(UI.t(it[2])) + '</span>' +
-          (it[0] === 'notifications' ? '<span class="nav-badge" data-badge="notif" hidden>0</span>' : '') + '</button>';
-      }).join('') + '</div>';
+          '<span class="ms-ico">' + UI.icon(it[1]) + '</span>' +
+          '<span class="ms-label">' + UI.esc(UI.t(it[2])) + '</span>' +
+          (it[0] === 'notifications' ? '<span class="nav-badge" data-badge="notif" hidden>0</span>' : '') +
+          '<svg viewBox="0 0 24 24" class="ic ms-chev"><path d="m9 6 6 6-6 6"/></svg></button>';
+      }).join('') + '</div></div>';
     document.body.appendChild(wrap);
-    wrap.querySelector('.ms-scrim').onclick = APP.closeMore;
+    wrap.querySelectorAll('[data-close]').forEach(function (x) { x.onclick = APP.closeMore; });
     wrap.querySelectorAll('[data-go]').forEach(function (b) {
       b.onclick = function (ev) { ev.preventDefault(); APP.closeMore(); location.hash = '#/' + b.dataset.go; };
     });
+    // swipe the header down to dismiss
+    const card = wrap.querySelector('.ms-card');
+    const head = wrap.querySelector('.ms-head');
+    let sy = null, dy = 0;
+    head.addEventListener('touchstart', function (e) { sy = e.touches[0].clientY; dy = 0; card.style.transition = 'none'; }, { passive: true });
+    head.addEventListener('touchmove', function (e) {
+      if (sy == null) return;
+      dy = Math.max(0, e.touches[0].clientY - sy);
+      card.style.transform = 'translateY(' + dy + 'px)';
+    }, { passive: true });
+    head.addEventListener('touchend', function () {
+      if (sy == null) return;
+      card.style.transition = 'transform .22s ease';
+      if (dy > 90) APP.closeMore(); else card.style.transform = 'translateY(0)';
+      sy = null;
+    }, { passive: true });
     document.addEventListener('keydown', escMore);
     APP.updateBadges();
   };
@@ -3145,7 +3355,7 @@ window.APP = (function () {
       case 'consistency': html = Screens.consistency(); bind = Screens.bindConsistency; break;
       case 'competition': html = Screens.competition(); bind = Screens.bindCompetition; break;
       case 'chat': html = Screens.chat(); bind = Screens.bindChat; break;
-      case 'levels': html = Screens.levels(); break;
+      case 'levels': html = Screens.levels(); bind = Screens.bindLevelsScreen; break;
       case 'members': html = Settings.membersScreen(); bind = Settings.bindMembersScreen; break;
       case 'settings': html = Settings.screen(); bind = Settings.bind; break;
       case 'notifications': html = Screens.notifications(); break;
@@ -3171,6 +3381,14 @@ window.APP = (function () {
     const c = DB.chatUnread(APP.user.id);
     const cb = document.getElementById('chatBadge');
     if (cb) { cb.hidden = c === 0; cb.textContent = UI.num(c); }
+    const hb = document.getElementById('hdrBellBadge');
+    if (hb) { hb.hidden = n === 0; hb.textContent = UI.num(n); }
+    const dot = document.getElementById('syncDot');
+    if (dot) {
+      const off = (typeof navigator !== 'undefined' && navigator.onLine === false);
+      dot.classList.toggle('off', off);
+      dot.title = off ? UI.t('sync_off') : UI.t('sync_on');
+    }
   };
 
   document.addEventListener('DOMContentLoaded', function () { APP.boot(); });
