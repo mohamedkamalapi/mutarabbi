@@ -580,6 +580,14 @@ html[dir="rtl"] .w-val{direction:rtl}
 @media(max-width:760px){.w-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.sum-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* home 3-up stats stay side by side on phones (value centred over its label) */
+@media(max-width:560px){
+  .stats3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+  .stats3 .stat{padding:12px 6px;align-items:center;text-align:center;gap:6px}
+  .stats3 .stat .v{font-size:16px;line-height:1.2}
+  .stats3 .stat .k{font-size:10.5px;line-height:1.3}
+}
+
 </style>
 </head>
 <body>
@@ -904,7 +912,7 @@ window.SEED = (function () {
 window.DB = (function () {
   const KEY = 'mutarabbi.state.v1';
   const SESSION = 'mutarabbi.session';
-  const APP_VERSION = '2.0.4';
+  const APP_VERSION = '2.0.6';
   let state = null;
 
   /* ---------- helpers ---------- */
@@ -1793,9 +1801,9 @@ window.Screens = (function () {
       '<div class="s">' + esc(APP.lang === 'ar' ? motiv.src_ar : motiv.src_en) + '</div></div></div>';
 
     if (!DB.isSheikh(u)) {
-      html += '<div class="divider"></div><div class="grid g3" style="margin-top:14px">' +
+      html += '<div class="divider"></div><div class="grid g3 stats3" style="margin-top:14px">' +
         stat(UI.frac(s.done, s.total), t('today_progress'), 'accent') +
-        stat(num(DB.streak(u)), t('streak_days'), '') +
+        stat(num(DB.streak(u)) + (APP.lang === 'ar' ? ' يوم' : ''), t('streak'), '') +
         stat(num(DB.completionIn(u, DB.addDays(new Date(), -6), new Date()).pct) + '%', t('week_summary'), 'gold') +
         '</div>';
       html += '<div class="row" style="margin-top:14px"><a class="btn btn-primary" href="#/log">' + UI.icon('check') + t('go_log') + '</a>' +
